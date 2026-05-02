@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Selamat Ulang Tahun! 🐾</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root {
+        --pink: #ff69b4;
+        --pink-deep: #ff1493;
+        --pink-pale: #ffb6c1;
+        --pink-dark: #d63384;
+        --env-body: #fce4ec;
+        --env-fold: #f8bbd0;
+        --env-flap: #f48fb1;
+        --env-shadow: #e91e8c;
+        --white: #ffffff;
+        --text: #3a3a4a;
+        --text-muted: #9a9aaa;
+        --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --ease-out: cubic-bezier(0, 0, 0.2, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(
+          135deg,
+          #ffeef8 0%,
+          #ffd6e7 50%,
+          #ffcccb 100%
+        );
+        min-height: 100vh;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Ambient orbs */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 15% 85%,
+            rgba(255, 182, 193, 0.25) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 85% 15%,
+            rgba(255, 105, 180, 0.15) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 40% 50% at 50% 50%,
+            rgba(255, 214, 231, 0.2) 0%,
+            transparent 70%
+          );
+        pointer-events: none;
+        z-index: 0;
+        animation: ambientPulse 8s ease-in-out infinite alternate;
+      }
+      /* Dot grid */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: radial-gradient(
+          circle,
+          rgba(255, 105, 180, 0.15) 1.5px,
+          transparent 1.5px
+        );
+        background-size: 36px 36px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .screen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        z-index: 1000;
+        will-change: opacity, transform;
+      }
+      .screen.fade-out {
+        animation: screenFadeOut 0.7s var(--ease-smooth) forwards;
+      }
+      .screen.fade-in {
+        animation: screenFadeIn 0.9s var(--ease-smooth) forwards;
+      }
+
+      .envelope-wrap {
+        margin-bottom: 36px;
+        animation: floatEnvelope 3.6s ease-in-out infinite;
+        will-change: transform;
+        /* perspective for 3D flap */
+        perspective: 800px;
+      }
+
+      /* SVG envelope is 320×220 viewBox */
+      .envelope-svg {
+        width: 320px;
+        height: 220px;
+        overflow: visible;
+        filter: drop-shadow(0 18px 36px rgba(214, 51, 132, 0.25))
+          drop-shadow(0 4px 8px rgba(214, 51, 132, 0.15));
+      }
+
+      /* The flap folds down from the top edge */
+      .env-flap-group {
+        transform-origin: 160px 0px; /* top-center of envelope */
+        transform-box: fill-box;
+        transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .envelope-wrap.open .env-flap-group {
+        transform: rotateX(-185deg);
+      }
+
+      /* Heart seal on top of flap — fades as flap opens */
+      .env-seal {
+        transition: opacity 0.3s ease;
+      }
+      .envelope-wrap.open .env-seal {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Floating heart above envelope */
+      .envelope-heart {
+        position: absolute;
+        font-size: 36px;
+        top: -24px;
+        left: 50%;
+        transform: translateX(-50%);
+        animation: heartPulse 1.8s ease-in-out infinite;
+        will-change: transform;
+        pointer-events: none;
+        z-index: 5;
+      }
+      .envelope-wrap {
+        position: relative;
+        display: inline-block;
+      }
+
+      /* ── Input card ── */
+      .input-container {
+        background: rgba(255, 255, 255, 0.97);
+        padding: 32px 30px;
+        border-radius: 24px;
+        box-shadow:
+          0 2px 4px rgba(255, 105, 180, 0.06),
+          0 8px 20px rgba(255, 105, 180, 0.13),
+          0 24px 48px rgba(255, 105, 180, 0.18);
+        text-align: center;
+        max-width: 360px;
+        width: 92%;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1.5px solid rgba(255, 182, 193, 0.5);
+        animation: cardEntrance 0.9s var(--ease-spring) both;
+      }
+      .input-container h2 {
+        color: var(--pink-deep);
+        margin-bottom: 6px;
+        font-size: clamp(1.05rem, 4vw, 1.5rem);
+        font-weight: 700;
+        letter-spacing: -0.3px;
+      }
+      .input-container p {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 400;
+        margin-bottom: 22px;
+      }
+      .name-input {
+        width: 100%;
+        padding: 13px 20px;
+        border: 2px solid var(--pink-pale);
+        border-radius: 50px;
+        font-size: 15px;
+        font-weight: 500;
+        text-align: center;
+        margin-bottom: 16px;
+        transition:
+          border-color 0.25s var(--ease-smooth),
+          box-shadow 0.25s var(--ease-smooth),
+          transform 0.2s var(--ease-spring);
+        background: rgba(255, 255, 255, 0.9);
+        font-family: "Poppins", sans-serif;
+        color: var(--text);
+        outline: none;
+      }
+      .name-input:focus {
+        border-color: var(--pink-deep);
+        box-shadow: 0 0 0 4px rgba(255, 20, 147, 0.12);
+        transform: scale(1.015);
+      }
+      .name-input.shake {
+        animation: shake 0.45s var(--ease-smooth);
+        border-color: var(--pink-deep) !important;
+      }
+
+      .btn-open {
+        background: linear-gradient(
+          135deg,
+          var(--pink) 0%,
+          var(--pink-deep) 100%
+        );
+        color: var(--white);
+        border: none;
+        padding: 13px 44px;
+        border-radius: 50px;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: "Poppins", sans-serif;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 0.4px;
+        transition:
+          transform 0.22s var(--ease-spring),
+          box-shadow 0.22s var(--ease-smooth);
+        box-shadow: 0 6px 20px rgba(255, 20, 147, 0.35);
+      }
+      .btn-open:hover {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 12px 32px rgba(255, 20, 147, 0.5);
+      }
+      .btn-open:active {
+        transform: translateY(0) scale(0.97);
+      }
+      .btn-open .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.35);
+        transform: scale(0);
+        animation: rippleAnim 0.55s linear;
+        pointer-events: none;
+      }
+
+      #birthdayScreen {
+        display: none;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+        padding: 60px 20px 70px;
+      }
+      .birthday-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .birthday-title {
+        font-size: clamp(2rem, 7vw, 4.5rem);
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          #ff69b4 0%,
+          #ff1493 50%,
+          #c71585 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-align: center;
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin-bottom: 8px;
+        animation: titleEntrance 1s var(--ease-spring) 0.1s both;
+      }
+      .birthday-subtitle {
+        font-size: clamp(0.95rem, 3vw, 1.2rem);
+        font-weight: 500;
+        color: #e75480;
+        opacity: 0.9;
+        text-align: center;
+        margin-bottom: 4px;
+        animation: fadeSlideUp 0.8s var(--ease-out) 0.4s both;
+      }
+      .cat-emoji {
+        font-size: clamp(3rem, 9vw, 5rem);
+        margin: 16px 0;
+        display: block;
+        text-align: center;
+        animation: catWiggle 3s ease-in-out infinite;
+        will-change: transform;
+      }
+      .icon-row {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        margin: 10px 0;
+        font-size: 2.2rem;
+        animation: fadeSlideUp 0.8s var(--ease-out) 0.5s both;
+      }
+      .icon-row span {
+        display: inline-block;
+        animation: iconBounce 2.4s ease-in-out infinite;
+      }
+      .icon-row span:nth-child(1) {
+        animation-delay: 0s;
+      }
+      .icon-row span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .icon-row span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      .icon-row span:nth-child(4) {
+        animation-delay: 0.6s;
+      }
+
+      .message-container {
+        background: rgba(255, 255, 255, 0.97);
+        border-radius: 28px;
+        padding: 36px 40px;
+        margin-top: 24px;
+        border: 1.5px solid rgba(255, 182, 193, 0.45);
+        box-shadow:
+          0 2px 4px rgba(255, 105, 180, 0.05),
+          0 10px 28px rgba(255, 105, 180, 0.14),
+          0 28px 56px rgba(255, 105, 180, 0.12);
+        width: 96%;
+        max-width: 700px;
+        text-align: left;
+        animation: cardEntrance 0.9s var(--ease-spring) 0.6s both;
+      }
+      .message-title {
+        color: var(--pink-deep);
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 22px;
+        text-align: center;
+        letter-spacing: 0.2px;
+      }
+      .message-paragraph {
+        color: var(--text);
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.9;
+        margin-bottom: 14px;
+        opacity: 0;
+        transform: translateY(16px);
+        transition:
+          opacity 0.7s var(--ease-out),
+          transform 0.7s var(--ease-out);
+      }
+      .message-paragraph.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .message-closing {
+        font-weight: 600;
+        color: var(--pink);
+        font-style: italic;
+        text-align: center;
+        margin-top: 26px;
+        font-size: 1.05rem;
+        opacity: 0;
+        transform: translateY(16px);
+        transition:
+          opacity 0.8s var(--ease-out),
+          transform 0.8s var(--ease-out);
+      }
+      .message-closing.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Decorative cats */
+      .cat-deco {
+        position: fixed;
+        font-size: clamp(1.8rem, 4vw, 3rem);
+        pointer-events: none;
+        z-index: 500;
+        opacity: 0;
+        animation: catPop 0.8s var(--ease-spring) both;
+      }
+      .cat-deco:nth-of-type(1) {
+        bottom: 7%;
+        left: 4%;
+        animation-delay: 0.9s;
+      }
+      .cat-deco:nth-of-type(2) {
+        bottom: 10%;
+        right: 5%;
+        animation-delay: 1.2s;
+      }
+      .cat-deco:nth-of-type(3) {
+        top: 20%;
+        left: 3%;
+        animation-delay: 1.5s;
+        font-size: 2rem;
+      }
+      .cat-deco:nth-of-type(4) {
+        top: 25%;
+        right: 3%;
+        animation-delay: 1.8s;
+        font-size: 2rem;
+      }
+
+      /* Balloon */
+      .balloon {
+        position: fixed;
+        pointer-events: none;
+        z-index: 400;
+        animation: balloonRise linear forwards;
+        will-change: transform, opacity;
+      }
+
+      /* ══════════════════════════════════════
+           KEYFRAMES
+        ══════════════════════════════════════ */
+      @keyframes ambientPulse {
+        0% {
+          opacity: 0.7;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes floatEnvelope {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        33% {
+          transform: translateY(-10px) rotate(-1deg);
+        }
+        66% {
+          transform: translateY(-6px) rotate(1deg);
+        }
+      }
+
+      @keyframes heartPulse {
+        0%,
+        100% {
+          transform: translateX(-50%) scale(1);
+        }
+        30% {
+          transform: translateX(-50%) scale(1.24);
+        }
+        60% {
+          transform: translateX(-50%) scale(1.09);
+        }
+      }
+
+      @keyframes cardEntrance {
+        0% {
+          opacity: 0;
+          transform: translateY(28px) scale(0.97);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes titleEntrance {
+        0% {
+          opacity: 0;
+          transform: translateY(32px) scale(0.92);
+        }
+        60% {
+          transform: translateY(-6px) scale(1.02);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes fadeSlideUp {
+        0% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes screenFadeOut {
+        0% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.96) translateY(-24px);
+        }
+      }
+      @keyframes screenFadeIn {
+        0% {
+          opacity: 0;
+          transform: scale(1.02) translateY(20px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      @keyframes catWiggle {
+        0%,
+        100% {
+          transform: rotate(-4deg) scale(1);
+        }
+        25% {
+          transform: rotate(4deg) scale(1.06);
+        }
+        50% {
+          transform: rotate(-3deg) scale(1.02);
+        }
+        75% {
+          transform: rotate(3deg) scale(1.06);
+        }
+      }
+      @keyframes iconBounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-14px);
+        }
+        60% {
+          transform: translateY(-6px);
+        }
+      }
+      @keyframes catPop {
+        0% {
+          opacity: 0;
+          transform: scale(0) rotate(-25deg);
+        }
+        65% {
+          opacity: 1;
+          transform: scale(1.15) rotate(8deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+      @keyframes balloonRise {
+        0% {
+          transform: translateY(110vh) rotate(-4deg);
+          opacity: 0;
+        }
+        5% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 0.9;
+        }
+        100% {
+          transform: translateY(-18vh) rotate(5deg);
+          opacity: 0;
+        }
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        18% {
+          transform: translateX(-9px);
+        }
+        36% {
+          transform: translateX(9px);
+        }
+        54% {
+          transform: translateX(-6px);
+        }
+        72% {
+          transform: translateX(6px);
+        }
+        90% {
+          transform: translateX(-2px);
+        }
+      }
+      @keyframes rippleAnim {
+        to {
+          transform: scale(4);
+          opacity: 0;
+        }
+      }
+
+      /* Mobile */
+      @media (max-width: 480px) {
+        .envelope-svg {
+          width: 270px;
+          height: 186px;
+        }
+        .input-container {
+          padding: 24px 20px;
+        }
+        .message-container {
+          padding: 26px 20px;
+        }
+        .message-paragraph {
+          font-size: 0.93rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen" id="envelopeScreen">
+      <div class="envelope-wrap" id="envelopeWrap">
+        <span class="envelope-heart">💖</span>
+        <svg
+          class="envelope-svg"
+          viewBox="0 0 320 220"
+          xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Body gradient: warm cream paper -->
+            <linearGradient id="gBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff5f8" />
+              <stop offset="100%" stop-color="#fce4ec" />
+            </linearGradient>
+            <!-- Left fold gradient -->
+            <linearGradient id="gLeft" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f8bbd0" />
+              <stop offset="100%" stop-color="#fce4ec" />
+            </linearGradient>
+            <!-- Right fold gradient -->
+            <linearGradient id="gRight" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0%" stop-color="#f8bbd0" />
+              <stop offset="100%" stop-color="#fce4ec" />
+            </linearGradient>
+            <!-- Bottom fold gradient -->
+            <linearGradient id="gBottom" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#f48fb1" />
+              <stop offset="100%" stop-color="#fce4ec" />
+            </linearGradient>
+            <!-- Flap gradient -->
+            <linearGradient id="gFlap" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f06292" />
+              <stop offset="100%" stop-color="#f48fb1" />
+            </linearGradient>
+            <!-- Seal gradient -->
+            <radialGradient id="gSeal" cx="50%" cy="40%" r="50%">
+              <stop offset="0%" stop-color="#ff80ab" />
+              <stop offset="100%" stop-color="#c2185b" />
+            </radialGradient>
+            <!-- Shadow filter -->
+            <filter id="fShadow" x="-5%" y="-5%" width="110%" height="120%">
+              <feDropShadow
+                dx="0"
+                dy="3"
+                stdDeviation="4"
+                flood-color="rgba(214,51,132,0.20)" />
+            </filter>
+            <!-- Inner crease lines -->
+            <filter id="fSubtle">
+              <feGaussianBlur stdDeviation="0.4" />
+            </filter>
+          </defs>
+
+          <!-- 1. Envelope body (rounded rect) -->
+          <rect
+            x="2"
+            y="2"
+            width="316"
+            height="216"
+            rx="10"
+            ry="10"
+            fill="url(#gBody)"
+            stroke="#f8bbd0"
+            stroke-width="1.5"
+            filter="url(#fShadow)" />
+
+          <!-- 2. Left fold crease triangle -->
+          <polygon
+            points="2,2 2,218 160,110"
+            fill="url(#gLeft)"
+            opacity="0.9" />
+          <!-- crease line -->
+          <line
+            x1="2"
+            y1="2"
+            x2="160"
+            y2="110"
+            stroke="#f48fb1"
+            stroke-width="0.8"
+            opacity="0.6" />
+          <line
+            x1="2"
+            y1="218"
+            x2="160"
+            y2="110"
+            stroke="#f48fb1"
+            stroke-width="0.8"
+            opacity="0.6" />
+
+          <!-- 3. Right fold crease triangle -->
+          <polygon
+            points="318,2 318,218 160,110"
+            fill="url(#gRight)"
+            opacity="0.9" />
+          <!-- crease line -->
+          <line
+            x1="318"
+            y1="2"
+            x2="160"
+            y2="110"
+            stroke="#f48fb1"
+            stroke-width="0.8"
+            opacity="0.6" />
+          <line
+            x1="318"
+            y1="218"
+            x2="160"
+            y2="110"
+            stroke="#f48fb1"
+            stroke-width="0.8"
+            opacity="0.6" />
+
+          <!-- 4. Bottom fold triangle -->
+          <polygon
+            points="2,218 318,218 160,110"
+            fill="url(#gBottom)"
+            opacity="0.95" />
+          <!-- bottom crease line -->
+          <line
+            x1="2"
+            y1="218"
+            x2="160"
+            y2="110"
+            stroke="#ec407a"
+            stroke-width="1"
+            opacity="0.5" />
+          <line
+            x1="318"
+            y1="218"
+            x2="160"
+            y2="110"
+            stroke="#ec407a"
+            stroke-width="1"
+            opacity="0.5" />
+
+          <!-- 5. Top flap (animates open) -->
+          <g class="env-flap-group">
+            <!-- flap triangle pointing down from top edge -->
+            <polygon
+              points="2,2 318,2 160,118"
+              fill="url(#gFlap)"
+              stroke="#e91e8c"
+              stroke-width="1"
+              stroke-linejoin="round" />
+            <!-- subtle sheen line on flap -->
+            <line
+              x1="80"
+              y1="14"
+              x2="160"
+              y2="100"
+              stroke="rgba(255,255,255,0.25)"
+              stroke-width="1.5" />
+            <line
+              x1="240"
+              y1="14"
+              x2="160"
+              y2="100"
+              stroke="rgba(255,255,255,0.25)"
+              stroke-width="1.5" />
+          </g>
+
+          <!-- 6. Wax seal — sits on fold seam, above flap -->
+          <g class="env-seal">
+            <!-- outer ring -->
+            <circle
+              cx="160"
+              cy="112"
+              r="18"
+              fill="url(#gSeal)"
+              stroke="#c2185b"
+              stroke-width="1.5" />
+            <!-- inner ring -->
+            <circle
+              cx="160"
+              cy="112"
+              r="12"
+              fill="none"
+              stroke="rgba(255,255,255,0.45)"
+              stroke-width="1.2" />
+            <!-- paw text -->
+            <text
+              x="160"
+              y="117"
+              text-anchor="middle"
+              font-size="13"
+              font-family="Arial, sans-serif"
+              fill="white"
+              opacity="0.95">
+              🐾
+            </text>
+          </g>
+
+          <!-- 7. Stamp top-right corner -->
+          <rect
+            x="268"
+            y="10"
+            width="38"
+            height="28"
+            rx="3"
+            fill="none"
+            stroke="#f48fb1"
+            stroke-width="1.2"
+            opacity="0.6" />
+          <text
+            x="287"
+            y="28"
+            text-anchor="middle"
+            font-size="14"
+            font-family="Arial, sans-serif"
+            opacity="0.7">
+            💌
+          </text>
+        </svg>
+      </div>
+      <!-- /.envelope-wrap -->
+
+      <div class="input-container">
+        <h2>Ada Surat Untukmu! 💌</h2>
+        <p>Masukkan namamu untuk membuka amplop</p>
+        <input
+          type="text"
+          class="name-input"
+          id="nameInput"
+          placeholder="Nama kamu..."
+          maxlength="30"
+          autocomplete="off" />
+        <button class="btn-open" id="btnOpen" onclick="openEnvelope()">
+          Buka Surat 🐱
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN 2 — BIRTHDAY
+    ══════════════════════════════════════ -->
+    <div class="screen" id="birthdayScreen">
+      <span class="cat-deco">🐱</span>
+      <span class="cat-deco">😸</span>
+      <span class="cat-deco">🐾</span>
+      <span class="cat-deco">🐈</span>
+
+      <div class="birthday-inner">
+        <div class="birthday-title">Selamat Ulang Tahunn</div>
+        <div class="birthday-subtitle" id="birthdaySubtitle"></div>
+        <span class="cat-emoji">🐱🎂🎉</span>
+        <!-- <div class="icon-row">
+          <span>🎈</span><span>🎁</span><span>✨</span><span>🌸</span>
+        </div> -->
+        <div class="message-container">
+          <div class="message-title">🐾 Pesan Spesial Buat Kamu 🐾</div>
+          <p class="message-paragraph">
+            Alooo! Selamat bertambah usia, yaaaa 🎂 Di hari spesial ini, aku
+            cuma mau bilang kalau aku bangga banget ngeliat kamu bertahan dan
+            terus melangkah sampai di titik ini. The way you carry the heavy
+            days and handle everything with so much grace... it’s genuinely
+            beautiful. 🐱✨
+          </p>
+          <p class="message-paragraph">
+            Seperti kucing yang selalu menemukan jalan pulang dengan selamat,
+            doa terbaikku selalu buat kamu. Semoga langkahmu ke depannya makin
+            dipermudah, dilancarkan segala urusannya, dan dijauhkan dari hal-hal
+            yang terlalu rumit. 💪🐾
+          </p>
+          <p class="message-paragraph">
+            Semangat terus buat tugas akhirnya! Send me your files when you’re
+            too exhausted to spot the typos, call me when the data just won't
+            make sense, or drag me out for food when your brain needs a break. I
+            am stepping into this chaos with you. We are getting this done. 💻🐈
+          </p>
+          <p class="message-paragraph">
+            Bahagia selalu, ya. You deserve the absolute best things in life.
+            Semoga hari ini penuh dengan senyum dan tawa! 🎉🌟
+          </p>
+          <p class="message-closing">
+            Happy birthday!<br />
+            - R 💖
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ── State ── */
+      let audioCtx = null,
+        melodyTimeout = null,
+        playingMelody = false,
+        balloonTimer = null;
+      /* Music plays once automatically — no manual button */
+
+      /* ── Web Audio – Happy Birthday ── */
+      const HBD = [
+        [392, 0.5],
+        [392, 0.25],
+        [440, 0.75],
+        [392, 0.75],
+        [523, 0.75],
+        [494, 1.5],
+        [392, 0.5],
+        [392, 0.25],
+        [440, 0.75],
+        [392, 0.75],
+        [587, 0.75],
+        [523, 1.5],
+        [392, 0.5],
+        [392, 0.25],
+        [784, 0.75],
+        [659, 0.75],
+        [523, 0.75],
+        [494, 0.75],
+        [440, 1.5],
+        [698, 0.5],
+        [698, 0.25],
+        [659, 0.75],
+        [523, 0.75],
+        [587, 0.75],
+        [523, 1.5],
+      ];
+      function getCtx() {
+        if (!audioCtx)
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        return audioCtx;
+      }
+      function playNote(ctx, freq, start, dur, vol = 0.3) {
+        const osc = ctx.createOscillator(),
+          gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(vol, start + 0.025);
+        gain.gain.setValueAtTime(vol, start + dur - 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.start(start);
+        osc.stop(start + dur + 0.01);
+      }
+      function playMelody() {
+        if (!playingMelody) return;
+        const ctx = getCtx(),
+          bpm = 104,
+          beat = 60 / bpm;
+        let t = ctx.currentTime + 0.04,
+          total = 0;
+        HBD.forEach(([f, b]) => {
+          playNote(ctx, f, t, b * beat * 0.88);
+          t += b * beat;
+          total += b * beat;
+        });
+        melodyTimeout = setTimeout(
+          () => {
+            if (playingMelody) playMelody();
+          },
+          total * 1000 + 150,
+        );
+      }
+      function startMusicOnce() {
+        if (playingMelody) return; /* only start once */
+        playingMelody = true;
+        const ctx = getCtx();
+        if (ctx.state === "suspended") ctx.resume();
+        playMelody();
+      }
+
+      /* ── Ripple on button ── */
+      document
+        .getElementById("btnOpen")
+        .addEventListener("click", function (e) {
+          const rect = this.getBoundingClientRect(),
+            size = Math.max(rect.width, rect.height) * 2;
+          const x = e.clientX - rect.left - size / 2,
+            y = e.clientY - rect.top - size / 2;
+          const r = document.createElement("span");
+          r.className = "ripple";
+          r.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px`;
+          this.appendChild(r);
+          setTimeout(() => r.remove(), 600);
+        });
+
+      /* ── Open envelope ── */
+      function openEnvelope() {
+        const input = document.getElementById("nameInput"),
+          name = input.value.trim();
+        if (!name) {
+          input.classList.add("shake");
+          input.placeholder = "Isi dulu yaa~ 🐱";
+          setTimeout(() => input.classList.remove("shake"), 500);
+          return;
+        }
+
+        document.getElementById("btnOpen").disabled = true;
+        document.getElementById("envelopeWrap").classList.add("open");
+
+        /* Auto-play music once — triggered by user gesture (satisfies browser policy) */
+        startMusicOnce();
+
+        setTimeout(() => {
+          const s1 = document.getElementById("envelopeScreen");
+          const s2 = document.getElementById("birthdayScreen");
+          document.getElementById("birthdaySubtitle").textContent =
+            `untuk ${name} yang tersayang 💕`;
+
+          s1.classList.add("fade-out");
+          setTimeout(() => {
+            s1.style.display = "none";
+            s2.style.display = "flex";
+            s2.style.opacity = "0";
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                s2.classList.add("fade-in");
+                s2.style.opacity = "";
+                revealParagraphs();
+              });
+            });
+            setTimeout(() => launchFireworks(), 350);
+            startBalloons();
+          }, 650);
+        }, 800);
+      }
+
+      /* ── Staggered paragraph reveal ── */
+      function revealParagraphs() {
+        const paras = document.querySelectorAll(".message-paragraph");
+        const closing = document.querySelector(".message-closing");
+        paras.forEach((p, i) => {
+          setTimeout(() => p.classList.add("visible"), 700 + i * 220);
+        });
+        setTimeout(
+          () => closing.classList.add("visible"),
+          700 + paras.length * 220 + 120,
+        );
+      }
+
+      /* ── Fireworks (canvas-confetti) ── */
+      const FW = [
+        "#ff69b4",
+        "#ff1493",
+        "#ffb6c1",
+        "#ffd700",
+        "#ff6347",
+        "#da70d6",
+        "#00bfff",
+        "#7fff00",
+        "#ff4500",
+      ];
+      function burst(x, y, n = 80) {
+        confetti({
+          particleCount: n,
+          startVelocity: 28 + Math.random() * 16,
+          spread: 360,
+          origin: { x, y },
+          colors: FW,
+          ticks: 260,
+          gravity: 0.7,
+          scalar: 0.9,
+          shapes: ["circle", "square"],
+        });
+      }
+      function launchFireworks() {
+        burst(0.5, 0.45, 100);
+        [
+          { t: 250, x: 0.15, y: 0.55, n: 65 },
+          { t: 250, x: 0.85, y: 0.55, n: 65 },
+          { t: 650, x: 0.3, y: 0.35, n: 70 },
+          { t: 650, x: 0.7, y: 0.35, n: 70 },
+          { t: 1100, x: 0.5, y: 0.5, n: 80 },
+          { t: 1600, x: 0.2, y: 0.6, n: 55 },
+          { t: 1600, x: 0.8, y: 0.6, n: 55 },
+          { t: 2200, x: 0.45, y: 0.4, n: 60 },
+          { t: 2200, x: 0.55, y: 0.4, n: 60 },
+          { t: 2900, x: 0.5, y: 0.5, n: 95 },
+          { t: 3100, x: 0.25, y: 0.5, n: 50 },
+          { t: 3100, x: 0.75, y: 0.5, n: 50 },
+        ].forEach(({ t, x, y, n }) => setTimeout(() => burst(x, y, n), t));
+      }
+
+      /* ── Balloons ── */
+      const BALL = ["🎈", "🎀", "✨", "🌸", "💖", "🌟", "🐾", "🎊", "🎁", "🌺"];
+      function spawnBalloon() {
+        const el = document.createElement("span");
+        el.className = "balloon";
+        el.textContent = BALL[Math.floor(Math.random() * BALL.length)];
+        const sz = 1.6 + Math.random() * 1.8,
+          dur = 5.5 + Math.random() * 5.5;
+        el.style.cssText = `left:${Math.random() * 94}vw;font-size:${sz}rem;animation-duration:${dur}s;animation-delay:0s;`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), (dur + 0.6) * 1000);
+      }
+      function startBalloons() {
+        spawnBalloon();
+        balloonTimer = setInterval(spawnBalloon, 1000);
+        setTimeout(() => clearInterval(balloonTimer), 18000);
+      }
+
+      /* ── Enter key ── */
+      document.getElementById("nameInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") openEnvelope();
+      });
+    </script>
+  </body>
+</html>
